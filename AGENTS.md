@@ -11,6 +11,7 @@
 
 - Put calculations and date/period handling in testable modules, separate from DOM rendering.
 - Keep React components presentation-focused and as small as practical. Move persistence, state transitions, form parsing, date handling, derived view data, and chart/category calculations into testable modules or hooks; pass components ready-to-render data and callbacks as props.
+- Keep component-returning functions streamlined and compact: prepare values before JSX, compose small named child components, and extract nontrivial formatting or repeated markup into auxiliary functions/components. Avoid deeply nested conditional JSX and keep handlers out of markup when they contain more than a simple callback.
 - Add unit tests for monthly value aggregation, missing values, and month comparison boundaries.
 - Add end-to-end coverage for the monthly dashboard, changing months, and recording category values.
 - Run type checking, unit tests, e2e tests, and production build before calling a change complete when the environment supports them.

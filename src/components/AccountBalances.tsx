@@ -2,6 +2,28 @@ import { formatCurrency } from '../lib/finance';
 import { useLocale } from '../lib/locale';
 import type { AccountBalanceNode } from '../lib/portfolio';
 
+function changeTone(amount: number | null): string {
+  if (amount === null) return '';
+  return amount > 0 ? 'change-positive' : amount < 0 ? 'change-negative' : 'change-neutral';
+}
+
+function formatPercent(percent: number, locale: 'en-EN' | 'pt-PT'): string {
+  return new Intl.NumberFormat(locale === 'pt-PT' ? 'pt-PT' : 'en-GB', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Math.abs(percent));
+}
+
+function AccountChange({ account, locale }: { account: AccountBalanceNode; locale: 'en-EN' | 'pt-PT' }) {
+  if (account.changeAmount === null || account.changePercent === null) return null;
+  const arrow = account.changeAmount >= 0 ? '↑' : '↓';
+  return (
+    <small className={`change-indicator ${changeTone(account.changeAmount)}`}>
+      {arrow} {formatCurrency(Math.abs(account.changeAmount), locale)} ({formatPercent(account.changePercent, locale)}%)
+    </small>
+  );
+}
+
 function AccountRow({
   account,
   locale,
@@ -17,13 +39,6 @@ function AccountRow({
   const count = text.recordedCount
     .replace('{recorded}', String(account.recordedLeafCount))
     .replace('{total}', String(account.leafCount));
-  const percent =
-    account.changePercent === null
-      ? null
-      : new Intl.NumberFormat(locale === 'pt-PT' ? 'pt-PT' : 'en-GB', {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }).format(Math.abs(account.changePercent));
   return (
     <div className="account-tree-node">
       <div className={`account-balance-row ${depth > 0 ? 'account-child' : ''}`}>
@@ -34,12 +49,7 @@ function AccountRow({
         <div className="account-balance-amount">
           <strong>{balance}</strong>
           {!account.complete && account.recordedLeafCount > 0 && <small>{text.partialBalance}</small>}
-          {account.changeAmount !== null && percent !== null && (
-            <small className={account.changeAmount >= 0 ? 'balance-change-positive' : 'balance-change-negative'}>
-              {account.changeAmount >= 0 ? '↑' : '↓'} {formatCurrency(Math.abs(account.changeAmount), locale)} (
-              {percent}%)
-            </small>
-          )}
+          <AccountChange account={account} locale={locale} />
         </div>
       </div>
       {account.children.map((child) => (

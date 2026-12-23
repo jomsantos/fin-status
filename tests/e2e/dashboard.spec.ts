@@ -107,6 +107,40 @@ test('deletes a category from future tracking while keeping its captured history
   );
 });
 
+test('colors positive and negative changes in opposite directions', async ({ page }) => {
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  for (const name of ['Up', 'Down']) {
+    await page.getByRole('button', { name: 'Add category' }).click();
+    await page.getByLabel('Category name').fill(name);
+    await page.getByRole('button', { name: 'Save category' }).click();
+  }
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  const months = await page.evaluate(() => {
+    const current = new Date();
+    const previous = new Date(current.getFullYear(), current.getMonth() - 1, 1);
+    const toMonth = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    return { current: toMonth(current), previous: toMonth(previous) };
+  });
+  await page.getByRole('button', { name: 'Record values' }).click();
+  await page.getByLabel('Month', { exact: true }).fill(months.previous);
+  await page.getByLabel('Up').fill('100');
+  await page.getByLabel('Down').fill('500');
+  await page.getByRole('button', { name: 'Save value' }).click();
+  await page.getByRole('button', { name: 'Record values' }).click();
+  await page.getByLabel('Month', { exact: true }).fill(months.current);
+  await page.getByLabel('Up').fill('120');
+  await page.getByLabel('Down').fill('400');
+  await page.getByRole('button', { name: 'Save value' }).click();
+
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Up' }).locator('.change-indicator')).toHaveClass(
+    /change-positive/,
+  );
+  await expect(
+    page.locator('.account-balance-row').filter({ hasText: 'Down' }).locator('.change-indicator'),
+  ).toHaveClass(/change-negative/);
+  await expect(page.locator('#portfolioChange')).toHaveClass(/change-negative/);
+});
+
 test('remembers the selected language after reload', async ({ page }) => {
   await page.getByLabel('Language').selectOption('pt-PT');
   await expect(page.getByRole('heading', { name: 'Valores mensais' })).toBeVisible();

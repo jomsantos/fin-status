@@ -9,6 +9,9 @@ import { PortfolioSummary } from './components/PortfolioSummary';
 import { LocaleProvider } from './lib/locale';
 import { useFinanceDashboard } from './lib/useFinanceDashboard';
 
+type DashboardState = ReturnType<typeof useFinanceDashboard>;
+type DashboardPage = 'overview' | 'categories';
+
 export default function App() {
   return (
     <LocaleProvider>
@@ -19,9 +22,10 @@ export default function App() {
 
 function Dashboard() {
   const dashboard = useFinanceDashboard();
-  const [page, setPage] = useState<'overview' | 'categories'>('overview');
+  const [page, setPage] = useState<DashboardPage>('overview');
   if (dashboard.loadFailed) return <p role="alert">{dashboard.text.loadError}</p>;
   if (!dashboard.ready) return <p role="status">{dashboard.text.loading}</p>;
+
   return (
     <DashboardShell
       data={dashboard.data}
@@ -32,32 +36,48 @@ function Dashboard() {
       page={page}
       onSelectPage={setPage}
     >
-      {page === 'overview' ? (
-        <>
-          <PortfolioSummary overview={dashboard.portfolio} />
-          <div className="content-grid portfolio-grid">
-            <BalanceTrendPanel
-              accounts={dashboard.store?.accounts ?? []}
-              snapshots={dashboard.store?.snapshots ?? []}
-              period={dashboard.period}
-            />
-            <AccountBalances accounts={dashboard.portfolio.accounts} />
-          </div>
-        </>
-      ) : (
-        <CategoryManager
+      <DashboardView dashboard={dashboard} page={page} />
+      <DashboardDialogs dashboard={dashboard} />
+    </DashboardShell>
+  );
+}
+
+function DashboardView({ dashboard, page }: { dashboard: DashboardState; page: DashboardPage }) {
+  if (page === 'categories') {
+    return (
+      <CategoryManager
+        accounts={dashboard.store?.accounts ?? []}
+        error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+        onAdd={dashboard.openAddAccount}
+        onRename={dashboard.renameAccount}
+        onArchive={dashboard.archiveAccount}
+        onRestore={dashboard.restoreAccount}
+      />
+    );
+  }
+  return (
+    <>
+      <PortfolioSummary overview={dashboard.portfolio} />
+      <div className="content-grid portfolio-grid">
+        <BalanceTrendPanel
           accounts={dashboard.store?.accounts ?? []}
-          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
-          onAdd={dashboard.openAddAccount}
-          onRename={dashboard.renameAccount}
-          onArchive={dashboard.archiveAccount}
-          onRestore={dashboard.restoreAccount}
+          snapshots={dashboard.store?.snapshots ?? []}
+          period={dashboard.period}
         />
-      )}
+        <AccountBalances accounts={dashboard.portfolio.accounts} />
+      </div>
+    </>
+  );
+}
+
+function DashboardDialogs({ dashboard }: { dashboard: DashboardState }) {
+  const error = dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined;
+  return (
+    <>
       {dashboard.isAddingAccount && (
         <AddAccountDialog
           parentAccounts={dashboard.parentAccounts}
-          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+          error={error}
           onClose={dashboard.closeAddAccount}
           onSubmit={dashboard.addAccount}
         />
@@ -67,11 +87,11 @@ function Dashboard() {
           accounts={dashboard.leafAccounts}
           snapshots={dashboard.store?.snapshots ?? []}
           period={dashboard.period}
-          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+          error={error}
           onClose={dashboard.closeAddSnapshot}
           onSubmit={dashboard.addSnapshots}
         />
       )}
-    </DashboardShell>
+    </>
   );
 }

@@ -105,7 +105,24 @@ function snapshotMap(snapshots: BalanceSnapshot[], period: string): Map<string, 
   );
 }
 
-function accountTree(accounts: Account[], snapshots: BalanceSnapshot[], period: string): AccountBalanceNode[] {
+function accountTree(
+  accounts: Account[],
+  snapshots: BalanceSnapshot[],
+  period: string,
+  leafScope?: ReadonlySet<string>,
+): AccountBalanceNode[] {
+  if (leafScope) {
+    const accountsById = new Map(accounts.map((account) => [account.id, account]));
+    const scopedAccountIds = new Set<string>();
+    for (const leafId of leafScope) {
+      let account = accountsById.get(leafId);
+      while (account && !scopedAccountIds.has(account.id)) {
+        scopedAccountIds.add(account.id);
+        account = account.parentAccountId ? accountsById.get(account.parentAccountId) : undefined;
+      }
+    }
+    accounts = accounts.filter((account) => scopedAccountIds.has(account.id));
+  }
   const values = snapshotMap(snapshots, period);
   const childrenByParent = new Map<string | undefined, Account[]>();
   for (const account of accounts) {
@@ -195,13 +212,14 @@ export function buildPortfolioOverview(
   const period = selectedBalancePeriod(selection);
   const previousPeriod = previousBalancePeriod(period, selection.view);
   const currentTree = accountTree(accounts, snapshots, period);
-  const previousTree = accountTree(accounts, snapshots, previousPeriod);
+  const currentLeafScope = new Set(leafIds(currentTree));
+  const previousTree = accountTree(accounts, snapshots, previousPeriod, currentLeafScope);
   const accountBalances = addAccountComparisons(currentTree, previousTree);
   const current = treeTotals(currentTree);
   const previous = treeTotals(previousTree);
   const complete = current.leafCount > 0 && current.recordedLeafCount === current.leafCount;
   const previousComplete = previous.leafCount > 0 && previous.recordedLeafCount === previous.leafCount;
-  const comparable = complete && previousComplete && sameIds(leafIds(currentTree), leafIds(previousTree));
+  const comparable = complete && previousComplete;
   const changeAmount = comparable ? current.amount - previous.amount : null;
   return {
     period,

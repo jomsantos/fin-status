@@ -113,68 +113,32 @@ function CategoryRow({
   onRestore: (id: string) => Promise<boolean>;
   parentArchived: boolean;
 }) {
-  const { text } = useLocale();
+  const isEditing = editingId === account.id;
   return (
     <li className="category-manager-row">
       <div className="category-manager-entry">
-        {editingId === account.id ? (
-          <form className="category-edit-form" onSubmit={onSave}>
-            <label className="visually-hidden" htmlFor={`category-${account.id}`}>
-              {text.accountName}
-            </label>
-            <input
-              id={`category-${account.id}`}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={60}
-              required
-            />
-            <button type="submit" className="quiet-button" disabled={isSaving}>
-              {text.saveCategoryName}
-            </button>
-            <button type="button" className="quiet-button" onClick={() => setEditingId(null)}>
-              {text.cancel}
-            </button>
-          </form>
+        {isEditing ? (
+          <CategoryEditor
+            accountId={account.id}
+            name={name}
+            isSaving={isSaving}
+            onNameChange={setName}
+            onSave={onSave}
+            onCancel={() => setEditingId(null)}
+          />
         ) : (
-          <>
-            <span className="category-manager-name">
-              {account.name}
-              {account.archivedFromPeriod && <small className="archived-category-label">{text.archivedCategory}</small>}
-            </span>
-            {!parentArchived && (
-              <span className="category-manager-actions">
-                {!account.archivedFromPeriod && (
-                  <button
-                    type="button"
-                    className="quiet-button"
-                    onClick={() => {
-                      setEditingId(account.id);
-                      setName(account.name);
-                    }}
-                  >
-                    {text.editCategory}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="quiet-button"
-                  disabled={isSaving}
-                  onClick={async () => {
-                    setIsSaving(true);
-                    try {
-                      if (account.archivedFromPeriod) await onRestore(account.id);
-                      else await onArchive(account.id);
-                    } finally {
-                      setIsSaving(false);
-                    }
-                  }}
-                >
-                  {account.archivedFromPeriod ? text.restoreCategory : text.deleteCategory}
-                </button>
-              </span>
-            )}
-          </>
+          <CategoryDetails
+            account={account}
+            parentArchived={parentArchived}
+            isSaving={isSaving}
+            onEdit={() => {
+              setEditingId(account.id);
+              setName(account.name);
+            }}
+            onArchive={onArchive}
+            onRestore={onRestore}
+            setIsSaving={setIsSaving}
+          />
         )}
       </div>
       {account.children.length > 0 && (
@@ -198,5 +162,94 @@ function CategoryRow({
         </ul>
       )}
     </li>
+  );
+}
+
+function CategoryEditor({
+  accountId,
+  name,
+  isSaving,
+  onNameChange,
+  onSave,
+  onCancel,
+}: {
+  accountId: string;
+  name: string;
+  isSaving: boolean;
+  onNameChange: (name: string) => void;
+  onSave: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { text } = useLocale();
+  return (
+    <form className="category-edit-form" onSubmit={onSave}>
+      <label className="visually-hidden" htmlFor={`category-${accountId}`}>
+        {text.accountName}
+      </label>
+      <input
+        id={`category-${accountId}`}
+        value={name}
+        onChange={(event) => onNameChange(event.target.value)}
+        maxLength={60}
+        required
+      />
+      <button type="submit" className="quiet-button" disabled={isSaving}>
+        {text.saveCategoryName}
+      </button>
+      <button type="button" className="quiet-button" onClick={onCancel}>
+        {text.cancel}
+      </button>
+    </form>
+  );
+}
+
+function CategoryDetails({
+  account,
+  parentArchived,
+  isSaving,
+  onEdit,
+  onArchive,
+  onRestore,
+  setIsSaving,
+}: {
+  account: Account;
+  parentArchived: boolean;
+  isSaving: boolean;
+  onEdit: () => void;
+  onArchive: (id: string) => Promise<boolean>;
+  onRestore: (id: string) => Promise<boolean>;
+  setIsSaving: (saving: boolean) => void;
+}) {
+  const { text } = useLocale();
+  const isArchived = Boolean(account.archivedFromPeriod);
+  const updateArchiveState = async () => {
+    setIsSaving(true);
+    try {
+      if (isArchived) await onRestore(account.id);
+      else await onArchive(account.id);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <span className="category-manager-name">
+        {account.name}
+        {isArchived && <small className="archived-category-label">{text.archivedCategory}</small>}
+      </span>
+      {!parentArchived && (
+        <span className="category-manager-actions">
+          {!isArchived && (
+            <button type="button" className="quiet-button" onClick={onEdit}>
+              {text.editCategory}
+            </button>
+          )}
+          <button type="button" className="quiet-button" disabled={isSaving} onClick={updateArchiveState}>
+            {isArchived ? text.restoreCategory : text.deleteCategory}
+          </button>
+        </span>
+      )}
+    </>
   );
 }

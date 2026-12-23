@@ -118,7 +118,7 @@ describe('portfolio balances', () => {
     );
   });
 
-  it('keeps archived category values in past months and excludes them from later months', () => {
+  it('keeps archived values in history and compares only categories active in the selected month', () => {
     const archivedAccounts = setAccountArchiveState(accounts, 'cash', '2025-06');
     const history = [
       ...snapshots,
@@ -130,7 +130,9 @@ describe('portfolio balances', () => {
     expect(past.accounts[0]?.children.map((account) => account.id)).toContain('cash');
     expect(future.accounts[0]?.children.map((account) => account.id)).not.toContain('cash');
     expect(future.leafCount).toBe(2);
-    expect(future.changeAmount).toBeNull();
+    expect(future.previousAmount).toBe(550);
+    expect(future.changeAmount).toBe(50);
+    expect(future.changePercent).toBeCloseTo((50 / 550) * 100);
     expect(leafAccounts(archivedAccounts).map((account) => account.id)).not.toContain('cash');
   });
 
