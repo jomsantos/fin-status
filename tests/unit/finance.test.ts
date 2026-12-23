@@ -7,7 +7,7 @@ import {
   entriesForPeriod,
   parseDate,
   percentChange,
-} from '../../src/finance';
+} from '../../src/lib/finance';
 
 const entry = (overrides: Partial<Entry> = {}): Entry => ({
   name: 'Example',

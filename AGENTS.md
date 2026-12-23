@@ -10,6 +10,7 @@
 ## Quality
 
 - Put calculations and date/period handling in testable modules, separate from DOM rendering.
+- Keep React components presentation-focused and as small as practical. Move persistence, state transitions, form parsing, date handling, derived view data, and chart/category calculations into testable modules or hooks; pass components ready-to-render data and callbacks as props.
 - Add unit tests for financial calculations, date boundaries, and category aggregation.
 - Add end-to-end coverage for the core dashboard, period switching, and creating entries.
 - Run type checking, unit tests, e2e tests, and production build before calling a change complete when the environment supports them.
