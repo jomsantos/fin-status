@@ -1,0 +1,12 @@
+{
+  "$schema": "https://stryker-mutator.io/schema/stryker.config.json",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "mutate": ["src/lib/finance.ts:50:1-105:2", "src/lib/dashboardModel.ts"],
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 75
+  }
+}

@@ -16,7 +16,7 @@
 - Run type checking, unit tests, e2e tests, and production build before calling a change complete when the environment supports them.
 - Before every commit, run `npm run precommit`. It must complete the dependency vulnerability audit, e2e tests, linting, and formatting check successfully.
 - Use accessible labels and semantic controls for interactive UI.
-- Store user-facing text in locale message files and support the configured locales through the shared locale context; do not hardcode interface copy in React components.
+- All user-facing text must always come from the localization files for the active locale. Do not hardcode interface text in React components, hooks, or other application modules; add a message key to every supported locale when introducing new text.
 
 ## Product behavior
 

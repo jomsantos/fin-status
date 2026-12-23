@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:mutation": "stryker run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "audit": "npm audit --audit-level=moderate",
@@ -23,12 +24,17 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
+  "overrides": {
+    "minimatch": "^11.0.8"
+  },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.56.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^22.15.30",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
-    "@types/node": "^22.15.30",
-    "@biomejs/biome": "^2.6.11",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",

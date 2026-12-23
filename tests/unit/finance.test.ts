@@ -5,6 +5,7 @@ import {
   comparePeriod,
   type Entry,
   entriesForPeriod,
+  formatCurrency,
   parseDate,
   percentChange,
 } from '../../src/lib/finance';
@@ -34,6 +35,12 @@ describe('financial calculations', () => {
   it('calculates positive and negative percentage change', () => {
     expect(percentChange(120, 100)).toBe(20);
     expect(percentChange(75, 100)).toBe(-25);
+  });
+
+  it('formats euro amounts in the selected locale with two decimal places', () => {
+    expect(formatCurrency(1234.5)).toBe('€1,234.50');
+    expect(formatCurrency(1234.5, 'en-EN')).toBe('€1,234.50');
+    expect(formatCurrency(1234.5, 'pt-PT')).toBe('1234,50 €');
   });
 
   it('filters periods without leaking adjacent months or years', () => {
@@ -67,10 +74,12 @@ describe('financial calculations', () => {
 
   it('handles no expenses in category aggregation', () => {
     expect(categoryBreakdown([entry({ type: 'income' })])).toEqual([]);
+    expect(categoryBreakdown([entry({ amount: 0 })])).toEqual([{ name: 'Home', amount: 0, share: 0 }]);
   });
 
   it('rejects invalid calendar dates', () => {
     expect(() => parseDate('2025-02-29')).toThrow(RangeError);
+    expect(() => parseDate('2025-2-29')).toThrow(RangeError);
     expect(parseDate('2024-02-29').getDate()).toBe(29);
   });
 });
