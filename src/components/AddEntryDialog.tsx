@@ -1,21 +1,30 @@
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { defaultEntryDate, entryInputFromForm, type PeriodSelection } from '../lib/dashboardModel';
 import { categories } from '../lib/finance';
 import { useLocale } from '../lib/locale';
 
 export function AddEntryDialog({
   period,
+  error,
   onClose,
   onSubmit,
 }: {
   period: PeriodSelection;
+  error?: string;
   onClose: () => void;
-  onSubmit: (input: ReturnType<typeof entryInputFromForm>) => boolean;
+  onSubmit: (input: ReturnType<typeof entryInputFromForm>) => Promise<boolean>;
 }) {
   const { text } = useLocale();
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [isSaving, setIsSaving] = useState(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (onSubmit(entryInputFromForm(new FormData(event.currentTarget)))) event.currentTarget.reset();
+    const form = event.currentTarget;
+    setIsSaving(true);
+    try {
+      if (await onSubmit(entryInputFromForm(new FormData(form)))) form.reset();
+    } finally {
+      setIsSaving(false);
+    }
   };
   return (
     <div className="modal-backdrop">
@@ -63,7 +72,12 @@ export function AddEntryDialog({
           {text.entryDate}
           <input name="date" type="date" defaultValue={defaultEntryDate(period)} required />
         </label>
-        <button className="primary-button submit-button" type="submit">
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="primary-button submit-button" type="submit" disabled={isSaving}>
           {text.saveEntry} <span>→</span>
         </button>
       </form>

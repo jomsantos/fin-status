@@ -6,53 +6,110 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test('shows financial summary and switches between month and year', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'Financial overview' })).toBeVisible();
-  await expect(page.locator('#periodLabel')).toHaveText('June 2025');
-  await expect(page.locator('#incomeValue')).toContainText('4,820');
-  await page.getByRole('button', { name: 'Year', exact: true }).click();
-  await expect(page.locator('#periodLabel')).toHaveText('2025');
-  await expect(page.locator('#periodHint')).toHaveText('Compared to 2024');
-  await expect(page.locator('.chart-wrap svg')).toBeVisible();
-});
-
-test('moves to the previous month and updates comparison label', async ({ page }) => {
+test('shows monthly category values and navigates between months', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'Monthly values' })).toBeVisible();
+  await expect(page.locator('#periodLabel')).toHaveText(/\w+ \d{4}/);
+  await expect(page.locator('#portfolioValue')).toHaveText('—');
+  await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
+  await expect(page.getByText('No categories yet. Add a category to begin.')).toBeVisible();
   await page.getByRole('button', { name: 'Previous period' }).click();
-  await expect(page.locator('#periodLabel')).toHaveText('May 2025');
-  await expect(page.locator('#periodHint')).toHaveText('Compared to April 2025');
+  await expect(page.locator('#periodLabel')).not.toHaveText('');
 });
 
-test('adds an expense and keeps it after reload', async ({ page }) => {
-  await page.getByRole('button', { name: /Add entry/ }).click();
-  await page.getByLabel('Entry name').fill('Test groceries');
-  await page.getByLabel('Type').selectOption('expense');
-  await page.getByLabel('Amount (€)').fill('42.50');
-  await page.locator('select[name="category"]').selectOption('Food & dining');
-  await page.getByLabel('Subcategory').fill('Groceries');
-  await page.getByLabel('Date').fill('2025-06-20');
-  await page.getByRole('button', { name: /Save entry/ }).click();
-  await expect(page.getByText('Test groceries')).toBeVisible();
+test('records several category values for a month and reloads them', async ({ page }) => {
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Savings');
+  await page.getByRole('button', { name: 'Save category' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Cash');
+  await page.getByRole('button', { name: 'Save category' }).click();
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  await page.getByRole('button', { name: 'Record values' }).click();
+  await page.getByLabel('Savings').fill('8000');
+  await page.getByLabel('Cash').fill('2000');
+  await page.getByRole('button', { name: 'Save value' }).click();
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Cash' })).toContainText('€2,000.00');
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Savings' })).toContainText('€8,000.00');
   await page.reload();
-  await expect(page.getByText('Test groceries')).toBeVisible();
-  await expect(page.getByText('Food & dining · Groceries')).toBeVisible();
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Savings' })).toContainText('€8,000.00');
 });
 
-test('displays an empty period without throwing away saved data', async ({ page }) => {
-  await page.getByRole('button', { name: 'Next period' }).click();
-  await expect(page.locator('#periodLabel')).toHaveText('July 2025');
-  await expect(page.getByText('No entries for this period yet. Add one to get started.')).toBeVisible();
+test('adds a nested category', async ({ page }) => {
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Savings');
+  await page.getByRole('button', { name: 'Save category' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Long term savings');
+  await page.getByLabel('Parent category').selectOption({ label: 'Savings' });
+  await page.getByRole('button', { name: 'Save category' }).click();
+  await expect(page.locator('.category-manager-children').getByText('Long term savings')).toBeVisible();
+});
+
+test('renames a category and keeps its saved value after reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Emergency fund');
+  await page.getByRole('button', { name: 'Save category' }).click();
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  await page.getByRole('button', { name: 'Record values' }).click();
+  await page.getByLabel('Emergency fund').fill('450');
+  await page.getByRole('button', { name: 'Save value' }).click();
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page.getByRole('button', { name: 'Rename' }).click();
+  await page.getByLabel('Category name').fill('Emergency savings');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Emergency savings' })).toContainText('€450.00');
+  await page.reload();
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Emergency savings' })).toContainText('€450.00');
+});
+
+test('deletes a category from future tracking while keeping its captured history', async ({ page }) => {
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page.getByRole('button', { name: 'Add category' }).click();
+  await page.getByLabel('Category name').fill('Old savings');
+  await page.getByRole('button', { name: 'Save category' }).click();
+
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  await page.getByRole('button', { name: 'Record values' }).click();
+  const previousMonth = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  });
+  await page.getByLabel('Month', { exact: true }).fill(previousMonth);
+  await page.getByLabel('Old savings').fill('321');
+  await page.getByRole('button', { name: 'Save value' }).click();
   await page.getByRole('button', { name: 'Previous period' }).click();
-  await expect(page.locator('#periodLabel')).toHaveText('June 2025');
-  await expect(page.locator('#incomeValue')).toContainText('4,820');
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Old savings' })).toContainText('€321.00');
+  await page.getByRole('button', { name: 'Next period' }).click();
+
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  const category = page.locator('.category-manager-row').filter({ hasText: 'Old savings' });
+  await category.getByRole('button', { name: 'Delete' }).click();
+  await expect(category).toContainText('Deleted · history kept');
+  await page.reload();
+  await page.getByRole('button', { name: 'Monthly values' }).click();
+  await page.getByRole('button', { name: 'Previous period' }).click();
+  await expect(page.locator('.account-balance-row').filter({ hasText: 'Old savings' })).toContainText('€321.00');
+
+  await page.getByRole('button', { name: 'Manage categories' }).click();
+  await page
+    .locator('.category-manager-row')
+    .filter({ hasText: 'Old savings' })
+    .getByRole('button', { name: 'Restore' })
+    .click();
+  await expect(page.locator('.category-manager-row').filter({ hasText: 'Old savings' })).not.toContainText(
+    'Deleted · history kept',
+  );
 });
 
-test('switches language and remembers Portuguese after reload', async ({ page }) => {
-  const language = page.getByLabel('Language');
-  await expect(language).toHaveValue('en-EN');
-  await language.selectOption('pt-PT');
-  await expect(page.getByRole('heading', { name: 'Visão financeira' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Transações' })).toBeVisible();
+test('remembers the selected language after reload', async ({ page }) => {
+  await page.getByLabel('Language').selectOption('pt-PT');
+  await expect(page.getByRole('heading', { name: 'Valores mensais' })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Idioma')).toHaveValue('pt-PT');
-  await expect(page.locator('#periodHint')).toHaveText('Comparado com maio 2025');
 });

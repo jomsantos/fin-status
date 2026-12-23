@@ -2,7 +2,7 @@
   "$schema": "https://stryker-mutator.io/schema/stryker.config.json",
   "testRunner": "vitest",
   "coverageAnalysis": "perTest",
-  "mutate": ["src/lib/finance.ts:50:1-105:2", "src/lib/dashboardModel.ts"],
+  "mutate": ["src/lib/finance.ts:50:1-105:2", "src/lib/dashboardModel.ts", "src/lib/portfolio.ts"],
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": {
     "high": 80,

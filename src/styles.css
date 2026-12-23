@@ -240,6 +240,15 @@ body {
   letter-spacing: -1.1px;
   margin: 9px 0 5px;
 }
+.heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.heading-actions .quiet-button {
+  font-size: 10px;
+  padding: 10px;
+}
 .subtitle {
   font-size: 12px;
   color: #879189;
@@ -442,8 +451,117 @@ body {
   gap: 14px;
   margin-top: 14px;
 }
+.portfolio-stats {
+  margin-bottom: 14px;
+}
+.portfolio-grid {
+  grid-template-columns: 1.15fr 1fr;
+}
+.account-balances-panel {
+  min-height: 287px;
+}
+.account-balances-list {
+  margin-top: 16px;
+}
+.account-balance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #eef1ed;
+}
+.account-tree-node:last-child > .account-balance-row {
+  border-bottom-color: #e3e9e3;
+}
+.account-balance-name,
+.account-balance-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.account-balance-name strong,
+.account-balance-amount strong {
+  font-size: 11px;
+  font-weight: 600;
+  color: #34453a;
+}
+.account-balance-name small,
+.account-balance-amount small {
+  color: #96a098;
+  font-size: 9px;
+}
+.account-balance-amount {
+  text-align: right;
+}
+.account-child .account-balance-name strong {
+  font-weight: 400;
+}
 .panel {
   padding: 19px 20px;
+}
+.simple-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.simple-nav button {
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: transparent;
+  color: #647269;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.simple-nav button.selected {
+  background: #e8f0e9;
+  color: #315d3d;
+}
+.category-manager-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.category-manager-row {
+  display: block;
+  color: #34453a;
+  font-size: 13px;
+}
+.category-manager-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid #eef1ed;
+}
+.category-manager-children {
+  margin: 0 0 0 14px;
+  padding-left: 14px;
+  border-left: 1px solid #dfe7df;
+}
+.category-manager-name,
+.category-manager-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.archived-category-label {
+  color: #8a938c;
+  font-size: 10px;
+}
+.category-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.category-edit-form input {
+  flex: 1;
+  min-width: 80px;
 }
 .trend-panel,
 .category-panel {
@@ -742,6 +860,12 @@ footer span {
   font-size: 11px;
   margin: 0 0 20px;
 }
+.form-error {
+  margin: 0;
+  color: #a63e35;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .modal label {
   display: block;
   font-size: 10px;
@@ -849,6 +973,13 @@ footer span {
   .page-heading .primary-button {
     padding: 10px;
   }
+  .heading-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .heading-actions .quiet-button {
+    padding: 8px;
+  }
   .stats-grid {
     grid-template-columns: 1fr;
     gap: 9px;
@@ -862,6 +993,7 @@ footer span {
     margin-top: 10px;
   }
   .trend-panel,
+  .account-balances-panel,
   .category-panel {
     min-height: auto;
   }

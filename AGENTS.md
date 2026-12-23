@@ -11,16 +11,18 @@
 
 - Put calculations and date/period handling in testable modules, separate from DOM rendering.
 - Keep React components presentation-focused and as small as practical. Move persistence, state transitions, form parsing, date handling, derived view data, and chart/category calculations into testable modules or hooks; pass components ready-to-render data and callbacks as props.
-- Add unit tests for financial calculations, date boundaries, and category aggregation.
-- Add end-to-end coverage for the core dashboard, period switching, and creating entries.
+- Add unit tests for monthly value aggregation, missing values, and month comparison boundaries.
+- Add end-to-end coverage for the monthly dashboard, changing months, and recording category values.
 - Run type checking, unit tests, e2e tests, and production build before calling a change complete when the environment supports them.
+- Before every commit, review the changed behavior against unit, e2e, and mutation-test coverage. Add missing tests and run `npm run test:mutation` when financial, category, persistence, or aggregation logic changes; record why an applicable test was skipped.
 - Before every commit, run `npm run precommit`. It must complete the dependency vulnerability audit, e2e tests, linting, and formatting check successfully.
 - Use accessible labels and semantic controls for interactive UI.
 - All user-facing text must always come from the localization files for the active locale. Do not hardcode interface text in React components, hooks, or other application modules; add a message key to every supported locale when introducing new text.
+- Keep financial record persistence behind an asynchronous repository interface. Dashboard UI and state hooks must not access localStorage or a database adapter directly; add a repository implementation when changing storage backends.
 
 ## Product behavior
 
-- Financial amounts are stored as numbers in euros and displayed with two decimal places.
-- Entries have a date, income/expense type, category, and optional subcategory.
-- Month and year comparisons use the matching prior month or prior calendar year.
-- Do not silently drop entries when changing the selected period.
+- Financial values are stored as numbers in euros and displayed with two decimal places.
+- Categories can be nested; monthly values are entered for leaf categories and parent totals are derived.
+- Compare a month with the immediately preceding month. Missing category values remain visible as missing.
+- Keep the dashboard focused on the monthly category tracker; do not reintroduce transaction, budget, or account-management surfaces without updating the product requirements.

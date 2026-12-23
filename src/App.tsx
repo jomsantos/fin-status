@@ -1,9 +1,11 @@
-import { AddEntryDialog } from './components/AddEntryDialog';
-import { CashFlowPanel } from './components/CashFlowPanel';
+import { useState } from 'react';
+import { AccountBalances } from './components/AccountBalances';
+import { AddAccountDialog } from './components/AddAccountDialog';
+import { AddBalanceDialog } from './components/AddBalanceDialog';
+import { BalanceTrendPanel } from './components/BalanceTrendPanel';
+import { CategoryManager } from './components/CategoryManager';
 import { DashboardShell } from './components/DashboardShell';
-import { RecentActivity } from './components/RecentActivity';
-import { SpendingBreakdown } from './components/SpendingBreakdown';
-import { SummaryCards } from './components/SummaryCards';
+import { PortfolioSummary } from './components/PortfolioSummary';
 import { LocaleProvider } from './lib/locale';
 import { useFinanceDashboard } from './lib/useFinanceDashboard';
 
@@ -17,34 +19,58 @@ export default function App() {
 
 function Dashboard() {
   const dashboard = useFinanceDashboard();
+  const [page, setPage] = useState<'overview' | 'categories'>('overview');
+  if (dashboard.loadFailed) return <p role="alert">{dashboard.text.loadError}</p>;
+  if (!dashboard.ready) return <p role="status">{dashboard.text.loading}</p>;
   return (
     <DashboardShell
       data={dashboard.data}
-      view={dashboard.view}
       locale={dashboard.locale}
-      onAdd={dashboard.openAddEntry}
+      canAddBalance={dashboard.leafAccounts.length > 0}
+      onAddBalance={dashboard.openAddSnapshot}
       onMovePeriod={dashboard.movePeriod}
-      onSelectView={dashboard.selectView}
+      page={page}
+      onSelectPage={setPage}
     >
-      <SummaryCards data={dashboard.data} view={dashboard.view} />
-      <div className="content-grid">
-        <CashFlowPanel
-          entries={dashboard.entries}
+      {page === 'overview' ? (
+        <>
+          <PortfolioSummary overview={dashboard.portfolio} />
+          <div className="content-grid portfolio-grid">
+            <BalanceTrendPanel
+              accounts={dashboard.store?.accounts ?? []}
+              snapshots={dashboard.store?.snapshots ?? []}
+              period={dashboard.period}
+            />
+            <AccountBalances accounts={dashboard.portfolio.accounts} />
+          </div>
+        </>
+      ) : (
+        <CategoryManager
+          accounts={dashboard.store?.accounts ?? []}
+          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+          onAdd={dashboard.openAddAccount}
+          onRename={dashboard.renameAccount}
+          onArchive={dashboard.archiveAccount}
+          onRestore={dashboard.restoreAccount}
+        />
+      )}
+      {dashboard.isAddingAccount && (
+        <AddAccountDialog
+          parentAccounts={dashboard.parentAccounts}
+          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+          onClose={dashboard.closeAddAccount}
+          onSubmit={dashboard.addAccount}
+        />
+      )}
+      {dashboard.isAddingSnapshot && (
+        <AddBalanceDialog
+          accounts={dashboard.leafAccounts}
+          snapshots={dashboard.store?.snapshots ?? []}
           period={dashboard.period}
-          locale={dashboard.locale}
-          view={dashboard.view}
-          onSelectView={dashboard.selectView}
+          error={dashboard.saveFailed ? dashboard.text.saveFinanceDataError : undefined}
+          onClose={dashboard.closeAddSnapshot}
+          onSubmit={dashboard.addSnapshots}
         />
-        <SpendingBreakdown
-          categories={dashboard.data.categories}
-          total={dashboard.data.totals.expense}
-          showAll={dashboard.showAll}
-          onToggle={dashboard.toggleShowAll}
-        />
-      </div>
-      <RecentActivity entries={dashboard.data.entries} showAll={dashboard.showAll} onToggle={dashboard.toggleShowAll} />
-      {dashboard.isAdding && (
-        <AddEntryDialog period={dashboard.period} onClose={dashboard.closeAddEntry} onSubmit={dashboard.addEntry} />
       )}
     </DashboardShell>
   );
