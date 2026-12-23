@@ -186,6 +186,22 @@ body {
   align-items: center;
   gap: 20px;
 }
+
+.locale-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.locale-control select {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: white;
+}
 .today-label {
   font-size: 10px;
 }

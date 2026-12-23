@@ -1,41 +1,46 @@
 import { buildChartModel, type PeriodSelection } from '../lib/dashboardModel';
 import type { Entry, ViewMode } from '../lib/finance';
+import { useLocale } from '../lib/locale';
+import type { Locale } from '../locales/messages';
 
 export function CashFlowPanel({
   entries,
   period,
+  locale,
   view,
   onSelectView,
 }: {
   entries: Entry[];
   period: PeriodSelection;
+  locale: Locale;
   view: ViewMode;
   onSelectView: (view: ViewMode) => void;
 }) {
-  const chart = buildChartModel(entries, period);
+  const { text } = useLocale();
+  const chart = buildChartModel(entries, period, locale);
   return (
     <article className="panel trend-panel">
       <div className="panel-heading">
         <div>
-          <h2>Cash flow</h2>
-          <p>Income and expenses over time</p>
+          <h2>{text.cashFlow}</h2>
+          <p>{text.cashFlowSubtitle}</p>
         </div>
         <button type="button" className="quiet-button" onClick={() => onSelectView(view === 'year' ? 'month' : 'year')}>
-          {view === 'year' ? 'Yearly' : 'Monthly'} <span>⌄</span>
+          {view === 'year' ? text.yearly : text.monthly} <span>⌄</span>
         </button>
       </div>
       <div className="legend">
         <span>
           <i className="legend-income" />
-          Income
+          {text.income}
         </span>
         <span>
           <i className="legend-expense" />
-          Expenses
+          {text.expenses}
         </span>
       </div>
       <div className="chart-wrap">
-        <svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label="Income and expenses cash flow chart">
+        <svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={text.chartLabel}>
           {chart.grid.map((line) => (
             <g key={line.key}>
               <line className="chart-grid" x1={chart.left} x2={chart.width - chart.right} y1={line.y} y2={line.y} />

@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import type { DashboardData } from '../lib/dashboardModel';
 import type { ViewMode } from '../lib/finance';
+import { useLocale } from '../lib/locale';
+import type { Locale } from '../locales/messages';
 import { PeriodControls } from './PeriodControls';
 
 export function DashboardShell({
   data,
   view,
+  locale,
   onAdd,
   onMovePeriod,
   onSelectView,
@@ -13,43 +16,48 @@ export function DashboardShell({
 }: {
   data: DashboardData;
   view: ViewMode;
+  locale: Locale;
   onAdd: () => void;
   onMovePeriod: (direction: -1 | 1) => void;
   onSelectView: (view: ViewMode) => void;
   children: ReactNode;
 }) {
+  const { text, setLocale } = useLocale();
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#overview" aria-label="Ledger home">
+        <a className="brand" href="#overview" aria-label={text.home}>
           <span className="brand-mark">L</span>
           <span>
             ledger<span className="brand-dot">.</span>
           </span>
         </a>
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="main-nav" aria-label="Main navigation">
+        <div className="workspace-label">{text.workspace}</div>
+        <nav className="main-nav" aria-label={text.navigation}>
           <a className="nav-item active" href="#overview">
-            <span className="nav-icon">◫</span>Overview
+            <span className="nav-icon">◫</span>
+            {text.overview}
           </a>
           <a className="nav-item" href="#transactions">
-            <span className="nav-icon">↕</span>Transactions
+            <span className="nav-icon">↕</span>
+            {text.transactions}
           </a>
           <a className="nav-item" href="#categories">
-            <span className="nav-icon">▦</span>Categories
+            <span className="nav-icon">▦</span>
+            {text.categories}
           </a>
         </nav>
         <div className="sidebar-bottom">
           <div className="side-tip">
             <div className="tip-icon">✳</div>
-            <strong>Small steps add up.</strong>
-            <p>A clear view of your money makes every next step easier.</p>
+            <strong>{text.tipTitle}</strong>
+            <p>{text.tipBody}</p>
           </div>
           <div className="profile">
             <span className="avatar">JS</span>
             <span>
               <b>Jamie Santos</b>
-              <small>Personal account</small>
+              <small>{text.account}</small>
             </span>
             <span className="more">···</span>
           </div>
@@ -58,23 +66,34 @@ export function DashboardShell({
       <main className="main-content" id="overview">
         <header className="topbar">
           <div className="breadcrumb">
-            Your finances <span>/</span> <b>Overview</b>
+            {text.finances} <span>/</span> <b>{text.overview}</b>
           </div>
           <div className="top-actions">
-            <span className="today-label">Personal dashboard</span>
-            <button type="button" className="icon-button" aria-label="Notifications">
+            <label className="locale-control">
+              {text.language}
+              <select
+                aria-label={text.language}
+                value={locale}
+                onChange={(event) => setLocale(event.target.value as Locale)}
+              >
+                <option value="en-EN">{text.english}</option>
+                <option value="pt-PT">{text.portuguese}</option>
+              </select>
+            </label>
+            <span className="today-label">{text.personalDashboard}</span>
+            <button type="button" className="icon-button" aria-label={text.notifications}>
               ♧<i />
             </button>
           </div>
         </header>
         <section className="page-heading">
           <div>
-            <div className="eyebrow">YOUR MONEY, IN PERSPECTIVE</div>
-            <h1>Financial overview</h1>
-            <p className="subtitle">A little more clarity, month by month.</p>
+            <div className="eyebrow">{text.eyebrow}</div>
+            <h1>{text.pageTitle}</h1>
+            <p className="subtitle">{text.pageSubtitle}</p>
           </div>
           <button type="button" className="primary-button" onClick={onAdd}>
-            <span>＋</span> Add entry
+            <span>＋</span> {text.addEntry}
           </button>
         </section>
         <PeriodControls
@@ -86,7 +105,7 @@ export function DashboardShell({
         />
         {children}
         <footer>
-          Made for a clearer picture <span>✳</span> Your data stays in this browser.
+          {text.footer} <span>✳</span> {text.localData}
         </footer>
       </main>
     </div>

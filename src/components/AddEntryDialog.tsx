@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { defaultEntryDate, entryInputFromForm, type PeriodSelection } from '../lib/dashboardModel';
 import { categories } from '../lib/finance';
+import { useLocale } from '../lib/locale';
 
 export function AddEntryDialog({
   period,
@@ -11,6 +12,7 @@ export function AddEntryDialog({
   onClose: () => void;
   onSubmit: (input: ReturnType<typeof entryInputFromForm>) => boolean;
 }) {
+  const { text } = useLocale();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (onSubmit(entryInputFromForm(new FormData(event.currentTarget)))) event.currentTarget.reset();
@@ -18,49 +20,51 @@ export function AddEntryDialog({
   return (
     <div className="modal-backdrop">
       <form className="modal" onSubmit={submit}>
-        <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+        <button type="button" className="modal-close" onClick={onClose} aria-label={text.close}>
           ×
         </button>
-        <div className="eyebrow">KEEP YOUR PICTURE CURRENT</div>
-        <h2>Add an entry</h2>
-        <p className="modal-subtitle">Record income or an expense for this month.</p>
+        <div className="eyebrow">{text.keepCurrent}</div>
+        <h2>{text.addEntryTitle}</h2>
+        <p className="modal-subtitle">{text.addEntryHelp}</p>
         <label>
-          Entry name
-          <input name="name" placeholder="e.g. Grocery shop" required maxLength={60} />
+          {text.entryName}
+          <input name="name" placeholder={text.entryNamePlaceholder} required maxLength={60} />
         </label>
         <div className="form-row">
           <label>
-            Type
+            {text.type}
             <select name="type">
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
+              <option value="expense">{text.expense}</option>
+              <option value="income">{text.income}</option>
             </select>
           </label>
           <label>
-            Amount (€)
+            {text.amountEuro}
             <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required />
           </label>
         </div>
         <div className="form-row">
           <label>
-            Category
+            {text.categoryLabel}
             <select name="category">
               {categories.map((category) => (
-                <option key={category.name}>{category.name}</option>
+                <option key={category.name} value={category.name}>
+                  {text.categoryNames[category.name] ?? category.name}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            Subcategory
-            <input name="subcategory" placeholder="Optional" />
+            {text.subcategory}
+            <input name="subcategory" placeholder={text.optional} />
           </label>
         </div>
         <label>
-          Date
+          {text.entryDate}
           <input name="date" type="date" defaultValue={defaultEntryDate(period)} required />
         </label>
         <button className="primary-button submit-button" type="submit">
-          Save entry <span>→</span>
+          {text.saveEntry} <span>→</span>
         </button>
       </form>
     </div>

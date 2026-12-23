@@ -1,3 +1,4 @@
+import { intlLocale, type Locale } from '../locales/messages';
 import {
   type CategorySummary,
   calculateTotals,
@@ -7,7 +8,6 @@ import {
   type Entry,
   type EntryType,
   entriesForPeriod,
-  monthNames,
   parseDate,
   percentChange,
   type Totals,
@@ -73,15 +73,19 @@ export interface EntryInput {
   date: string;
 }
 
-export function getPeriodLabel({ year, month, view }: PeriodSelection): string {
-  return view === 'year' ? String(year) : `${monthNames[month]} ${year}`;
+export function getPeriodLabel({ year, month, view }: PeriodSelection, locale: Locale): string {
+  const monthName = new Intl.DateTimeFormat(intlLocale(locale), { month: 'long' }).format(new Date(year, month, 1));
+  return view === 'year' ? String(year) : `${monthName} ${year}`;
 }
 
-export function getPeriodHint({ year, month, view }: PeriodSelection): string {
-  if (view === 'year') return `Compared to ${year - 1}`;
+export function getPeriodHint({ year, month, view }: PeriodSelection, locale: Locale, comparedTo: string): string {
+  if (view === 'year') return comparedTo.replace('{period}', String(year - 1));
   const previousMonth = (month + 11) % 12;
   const previousYear = month === 0 ? year - 1 : year;
-  return `Compared to ${monthNames[previousMonth]} ${previousYear}`;
+  const monthName = new Intl.DateTimeFormat(intlLocale(locale), { month: 'long' }).format(
+    new Date(previousYear, previousMonth, 1),
+  );
+  return comparedTo.replace('{period}', `${monthName} ${previousYear}`);
 }
 
 function changeMetric(current: number, previous: number, inverse = false): ChangeMetric {
@@ -89,7 +93,12 @@ function changeMetric(current: number, previous: number, inverse = false): Chang
   return { percent, favorable: inverse ? percent <= 0 : percent >= 0 };
 }
 
-export function buildDashboardData(entries: Entry[], period: PeriodSelection): DashboardData {
+export function buildDashboardData(
+  entries: Entry[],
+  period: PeriodSelection,
+  locale: Locale,
+  comparedTo: string,
+): DashboardData {
   const selectedEntries = entriesForPeriod(entries, period.year, period.month, period.view);
   const totals = calculateTotals(selectedEntries);
   const previous = comparePeriod(entries, period.year, period.month, period.view);
@@ -103,12 +112,12 @@ export function buildDashboardData(entries: Entry[], period: PeriodSelection): D
       expense: changeMetric(totals.expense, previous.expense, true),
     },
     categories: categoryBreakdown(selectedEntries),
-    periodLabel: getPeriodLabel(period),
-    periodHint: getPeriodHint(period),
+    periodLabel: getPeriodLabel(period, locale),
+    periodHint: getPeriodHint(period, locale, comparedTo),
   };
 }
 
-export function buildChartModel(entries: Entry[], period: PeriodSelection): ChartModel {
+export function buildChartModel(entries: Entry[], period: PeriodSelection, locale: Locale): ChartModel {
   const dates =
     period.view === 'year'
       ? Array.from({ length: 12 }, (_, month) => new Date(period.year, month, 1))
@@ -117,7 +126,7 @@ export function buildChartModel(entries: Entry[], period: PeriodSelection): Char
     const totals = calculateTotals(entriesForPeriod(entries, date.getFullYear(), date.getMonth(), 'month'));
     return {
       key: `${date.getFullYear()}-${date.getMonth()}`,
-      label: monthNames[date.getMonth()].slice(0, 3),
+      label: new Intl.DateTimeFormat(intlLocale(locale), { month: 'short' }).format(date),
       income: totals.income,
       expense: totals.expense,
     };

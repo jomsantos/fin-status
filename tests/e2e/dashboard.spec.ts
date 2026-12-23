@@ -45,3 +45,14 @@ test('displays an empty period without throwing away saved data', async ({ page 
   await expect(page.locator('#periodLabel')).toHaveText('June 2025');
   await expect(page.locator('#incomeValue')).toContainText('4,820');
 });
+
+test('switches language and remembers Portuguese after reload', async ({ page }) => {
+  const language = page.getByLabel('Language');
+  await expect(language).toHaveValue('en-EN');
+  await language.selectOption('pt-PT');
+  await expect(page.getByRole('heading', { name: 'Visão financeira' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Transações' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Idioma')).toHaveValue('pt-PT');
+  await expect(page.locator('#periodHint')).toHaveText('Comparado com maio 2025');
+});

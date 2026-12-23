@@ -1,14 +1,19 @@
 import { useMemo, useState } from 'react';
 import { buildDashboardData, createEntry, type EntryInput, type PeriodSelection } from './dashboardModel';
 import type { Entry, ViewMode } from './finance';
+import { useLocale } from './locale';
 import { loadEntries, saveEntries } from './storage';
 
 export function useFinanceDashboard() {
+  const { locale, text } = useLocale();
   const [entries, setEntries] = useState<Entry[]>(loadEntries);
   const [period, setPeriod] = useState<PeriodSelection>({ year: 2025, month: 5, view: 'month' });
   const [showAll, setShowAll] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
-  const data = useMemo(() => buildDashboardData(entries, period), [entries, period]);
+  const data = useMemo(
+    () => buildDashboardData(entries, period, locale, text.comparedTo),
+    [entries, period, locale, text.comparedTo],
+  );
 
   const selectView = (view: ViewMode) => setPeriod((current) => ({ ...current, view }));
   const movePeriod = (direction: -1 | 1) =>
@@ -30,6 +35,8 @@ export function useFinanceDashboard() {
 
   return {
     entries,
+    locale,
+    text,
     data,
     period,
     view: period.view,

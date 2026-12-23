@@ -1,4 +1,5 @@
 import type { ViewMode } from '../lib/finance';
+import { useLocale } from '../lib/locale';
 
 export function PeriodControls({
   periodLabel,
@@ -13,24 +14,25 @@ export function PeriodControls({
   onMove: (direction: -1 | 1) => void;
   onSelectView: (view: ViewMode) => void;
 }) {
+  const { text } = useLocale();
   return (
     <section className="controls-row">
       <div className="period-control">
-        <button type="button" aria-label="Previous period" onClick={() => onMove(-1)}>
+        <button type="button" aria-label={text.previousPeriod} onClick={() => onMove(-1)}>
           ‹
         </button>
         <strong id="periodLabel">{periodLabel}</strong>
-        <button type="button" aria-label="Next period" onClick={() => onMove(1)}>
+        <button type="button" aria-label={text.nextPeriod} onClick={() => onMove(1)}>
           ›
         </button>
       </div>
       <fieldset className="view-switch">
-        <legend className="visually-hidden">Comparison view</legend>
+        <legend className="visually-hidden">{text.comparisonView}</legend>
         <button type="button" className={view === 'month' ? 'selected' : ''} onClick={() => onSelectView('month')}>
-          Month
+          {text.month}
         </button>
         <button type="button" className={view === 'year' ? 'selected' : ''} onClick={() => onSelectView('year')}>
-          Year
+          {text.year}
         </button>
       </fieldset>
       <span className="period-hint" id="periodHint">

@@ -84,8 +84,13 @@ export function categoryBreakdown(entries: Entry[]): CategorySummary[] {
   return [...byCategory].map(([name, amount]) => ({ name, amount, share: total === 0 ? 0 : amount / total }));
 }
 
-export function formatCurrency(amount: number): string {
-  return `€ ${amount.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export function formatCurrency(amount: number, locale: 'en-EN' | 'pt-PT' = 'en-EN'): string {
+  return new Intl.NumberFormat(locale === 'pt-PT' ? 'pt-PT' : 'en-GB', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 export function parseDate(value: string): Date {

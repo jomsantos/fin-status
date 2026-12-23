@@ -4,14 +4,24 @@ import { DashboardShell } from './components/DashboardShell';
 import { RecentActivity } from './components/RecentActivity';
 import { SpendingBreakdown } from './components/SpendingBreakdown';
 import { SummaryCards } from './components/SummaryCards';
+import { LocaleProvider } from './lib/locale';
 import { useFinanceDashboard } from './lib/useFinanceDashboard';
 
 export default function App() {
+  return (
+    <LocaleProvider>
+      <Dashboard />
+    </LocaleProvider>
+  );
+}
+
+function Dashboard() {
   const dashboard = useFinanceDashboard();
   return (
     <DashboardShell
       data={dashboard.data}
       view={dashboard.view}
+      locale={dashboard.locale}
       onAdd={dashboard.openAddEntry}
       onMovePeriod={dashboard.movePeriod}
       onSelectView={dashboard.selectView}
@@ -21,6 +31,7 @@ export default function App() {
         <CashFlowPanel
           entries={dashboard.entries}
           period={dashboard.period}
+          locale={dashboard.locale}
           view={dashboard.view}
           onSelectView={dashboard.selectView}
         />
